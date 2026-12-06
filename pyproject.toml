@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soc-alert-triage"
+version = "1.0.0"
+description = "Local, offline SOC alert triage for junior analysts: transparent scoring, MITRE ATT&CK mapping, and a replayable HMAC-chained decision ledger."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Marcelo Sampaio", email = "marcelosampaio165@gmail.com" }]
+requires-python = ">=3.10"
+
+[project.scripts]
+soc-triage = "soc_triage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["soc_triage"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

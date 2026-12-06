@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+*.so
+asm/*.o
+.venv/
+venv/
+*.log
+*.jsonl
+!examples/alerts.jsonl
+ledger*.jsonl
+queue.json
