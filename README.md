@@ -1,23 +1,22 @@
 # soc-alert-triage
 
-A local, offline SOC alert triage engine for junior analysts. Ingest alerts,
-fuse duplicates, score them with a transparent rule engine, map them to
-MITRE ATT&CK, and record every decision in a replayable, HMAC-chained ledger.
+> **Triage SOC alerts like a pro — offline, transparent, and with a human in the loop.**
+> A local alert-triage engine for junior analysts: ingest alerts, fuse duplicates, score them with a transparent rule engine, map them to MITRE ATT&CK, and record every decision in a replayable, HMAC-chained ledger — with an optional hand-written **Assembly (NASM x86-64) fast core**.
 
-> **Inspired by AiSOC by beenuar — https://github.com/beenuar/AiSOC — original idea by beenuar; this is an independent, focused re-implementation by Marcelo Sampaio.**
->
-> No code was copied from AiSOC. AiSOC is a full AI Security Operations
-> Center (alert fusion, LLM-agent triage, MITRE ATT&CK investigation,
-> replayable decision ledger). This project re-implements that *idea* in a
-> deliberately smaller, fully offline way: stdlib-only Python, deterministic
-> rule-based triage, no LLM, no API keys, no network calls.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-59%2F59%20passing-brightgreen.svg)](#tests)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](#quick-start)
+[![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen.svg)](#quick-start)
+
+## Why it matters
+
+A SOC drowns in alerts. Junior analysts need a tool that turns a flood of rows into a prioritised queue — and teaches them *why* each alert matters while it does so. This engine does exactly that, fully offline: no LLM, no cloud, no API keys, no credentials to leak. It runs on an air-gapped laptop, and every decision it makes can be audited, challenged, and replayed.
+
+> **Inspired by [AiSOC](https://github.com/beenuar/AiSOC) by [beenuar](https://github.com/beenuar)** — the original idea. AiSOC is a full AI Security Operations Center (alert fusion, LLM-agent triage, MITRE ATT&CK investigation, replayable decision ledger). This is an **independent, focused re-implementation by Marcelo Sampaio** — no code was copied from AiSOC. The idea is re-implemented in a deliberately smaller, fully offline way: stdlib-only Python, deterministic rule-based triage, no LLM, no API keys, no network calls.
 
 ## The one rule that matters
 
-**This tool only RECOMMENDS. It never acts.** It will never isolate a host,
-block an IP, disable an account, or contain anything. Every containment
-action needs a human analyst's approval. That gate is a design decision,
-not a missing feature.
+**This tool only RECOMMENDS. It never acts.** It will never isolate a host, block an IP, disable an account, or contain anything. Every containment action needs a human analyst's approval. That gate is a design decision, not a missing feature.
 
 ## What it does
 
@@ -30,7 +29,7 @@ not a missing feature.
 | **Queue** | Prioritised triage queue: critical / high / medium / low, with a recommended next action and a junior-friendly explanation for every decision |
 | **Ledger** | Every decision appended to a JSONL ledger, HMAC-SHA256 chained; verification replays the chain and fails closed on any tampering |
 
-## Improvements over the original concept
+## Security improvements over the original concept
 
 - **Fully offline, no API keys** — no LLM calls, no cloud, no credentials to leak; it runs on an air-gapped laptop.
 - **Transparent scoring** — the original concept relies on an LLM agent; here every point comes from a visible weight table you can audit and challenge.
@@ -38,6 +37,7 @@ not a missing feature.
 - **Junior-friendly explanations** — every decision ships with a plain-language "why" and a concrete next step, so a junior analyst learns while triaging.
 - **Strict ingest** — unknown fields are rejected instead of silently ignored, so a severity signal can never be dropped by accident.
 - **Human approval gate** — containment is explicitly out of scope; the tool recommends, a human decides.
+- **Constant-time digest comparison** — the ledger hash check uses a fixed-length compare with no early exit (`ct_equal`, implemented in Assembly), so timing cannot leak whether a digest matches.
 
 ## Quick start
 
@@ -164,7 +164,7 @@ uses on every alert.
 python -m unittest discover -s tests -v
 ```
 
-59 tests: 36 for the triage pipeline (`tests/test_soc_triage.py`) and 23
+**59/59 tests passing**: 36 for the triage pipeline (`tests/test_soc_triage.py`) and 23
 for the Assembly core (`tests/test_fastcore.py`, including the benchmark
 above). The fastcore tests skip the asm-only cases (they do not fail)
 when `libsocfast.so` was not built.
@@ -184,6 +184,15 @@ tests/           test_soc_triage.py, test_fastcore.py
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
 
+## Credits
+
+- **Original idea:** [AiSOC](https://github.com/beenuar/AiSOC) by beenuar (MIT)
+- **Re-implementation, Assembly core:** [Marcelo Sampaio](https://github.com/Sampaio12)
+
 ## License
 
-MIT — see [LICENSE](LICENSE). Original AiSOC project by beenuar is also MIT licensed.
+MIT — see [LICENSE](LICENSE). The original AiSOC project by beenuar is also MIT licensed.
+
+## Author
+
+**Marcelo Sampaio** ([@Sampaio12](https://github.com/Sampaio12)) — 3rd Sergeant, Brazilian Army · IT / Cybersecurity · Ethical hacking, Python, Linux, Assembly.

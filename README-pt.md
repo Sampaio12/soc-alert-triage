@@ -1,25 +1,22 @@
 # soc-alert-triage
 
-Um motor local e offline de triagem de alertas de SOC para analistas
-juniores. Recebe alertas, funde duplicatas, pontua com um motor de regras
-transparente, mapeia para o MITRE ATT&CK e registra cada decisão em um
-ledger replayável, encadeado por HMAC.
+> **Trie alertas de SOC como um profissional — offline, transparente e com um humano no controle.**
+> Um motor local de triagem de alertas para analistas juniores: recebe alertas, funde duplicatas, pontua com um motor de regras transparente, mapeia para o MITRE ATT&CK e registra cada decisão num ledger replayável, encadeado por HMAC — com um **núcleo rápido em Assembly (NASM x86-64)** opcional, escrito à mão.
 
-> **Inspirado no AiSOC, de beenuar — https://github.com/beenuar/AiSOC — ideia original de beenuar; esta é uma reimplementação independente e focada, feita por Marcelo Sampaio.**
->
-> Nenhum código foi copiado do AiSOC. O AiSOC é um Centro de Operações de
-> Segurança com IA completo (fusão de alertas, triagem por agente LLM,
-> investigação MITRE ATT&CK, ledger de decisões replayável). Este projeto
-> reimplementa essa *ideia* de forma deliberadamente menor e totalmente
-> offline: só Python da biblioteca padrão, triagem determinística por
-> regras, sem LLM, sem chaves de API, sem chamadas de rede.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-59%2F59%20passando-brightgreen.svg)](#testes)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](#início-rápido)
+[![Dependencies](https://img.shields.io/badge/dependências-só%20stdlib-brightgreen.svg)](#início-rápido)
+
+## Por que importa
+
+Um SOC se afoga em alertas. O analista júnior precisa de uma ferramenta que transforme uma enxurrada de linhas numa fila priorizada — e que ensine *por que* cada alerta importa enquanto faz isso. Este motor faz exatamente isso, totalmente offline: sem LLM, sem nuvem, sem chaves de API, sem credenciais para vazar. Roda até num laptop sem rede, e cada decisão pode ser auditada, questionada e repetida.
+
+> **Inspirado no [AiSOC](https://github.com/beenuar/AiSOC), de [beenuar](https://github.com/beenuar)** — a ideia original. O AiSOC é um Centro de Operações de Segurança com IA completo (fusão de alertas, triagem por agente LLM, investigação MITRE ATT&CK, ledger de decisões replayável). Esta é uma **reimplementação independente e focada, feita por Marcelo Sampaio** — nenhum código foi copiado do AiSOC. A ideia foi reimplementada de forma deliberadamente menor e totalmente offline: só Python da biblioteca padrão, triagem determinística por regras, sem LLM, sem chaves de API, sem chamadas de rede.
 
 ## A regra que mais importa
 
-**Esta ferramenta só RECOMENDA. Ela nunca age.** Nunca isola um host,
-bloqueia um IP, desativa uma conta ou contém nada. Toda ação de contenção
-precisa da aprovação de um analista humano. Essa trava é uma decisão de
-projeto, não uma função que falta.
+**Esta ferramenta só RECOMENDA. Ela nunca age.** Nunca isola um host, bloqueia um IP, desativa uma conta ou contém nada. Toda ação de contenção precisa da aprovação de um analista humano. Essa trava é uma decisão de projeto, não uma função que falta.
 
 ## O que ela faz
 
@@ -32,7 +29,7 @@ projeto, não uma função que falta.
 | **Fila** | Fila de triagem priorizada: critical / high / medium / low, com próxima ação recomendada e explicação em linguagem simples para cada decisão |
 | **Ledger** | Cada decisão vai para um ledger JSONL encadeado por HMAC-SHA256; a verificação repete a cadeia e falha de forma fechada se houver adulteração |
 
-## Melhorias em relação ao conceito original
+## Melhorias de segurança em relação ao conceito original
 
 - **Totalmente offline, sem chaves de API** — sem chamadas de LLM, sem nuvem, sem credenciais para vazar; roda até num laptop sem rede.
 - **Pontuação transparente** — o conceito original depende de um agente LLM; aqui cada ponto vem de uma tabela de pesos visível, que dá para auditar e questionar.
@@ -40,6 +37,7 @@ projeto, não uma função que falta.
 - **Explicações para quem está começando** — cada decisão vem com um "por quê" em linguagem simples e um próximo passo concreto, para o analista júnior aprender enquanto tria.
 - **Ingestão rigorosa** — campos desconhecidos são rejeitados em vez de ignorados em silêncio, para que um sinal de severidade nunca seja perdido por acidente.
 - **Trava de aprovação humana** — contenção está explicitamente fora do escopo; a ferramenta recomenda, o humano decide.
+- **Comparação de digest em tempo constante** — a verificação do hash do ledger usa uma comparação de tamanho fixo, sem saída antecipada (`ct_equal`, implementada em Assembly), para que o tempo não revele se um digest confere.
 
 ## Início rápido
 
@@ -168,7 +166,7 @@ pequena, auditável e autocontida, não como ganho de velocidade. O hash
 python -m unittest discover -s tests -v
 ```
 
-59 testes: 36 do pipeline de triagem (`tests/test_soc_triage.py`) e 23
+**59/59 testes passando**: 36 do pipeline de triagem (`tests/test_soc_triage.py`) e 23
 do núcleo em Assembly (`tests/test_fastcore.py`, incluindo o benchmark
 acima). Os testes do fastcore pulam os casos só-asm (sem falhar) quando
 o `libsocfast.so` não foi compilado.
@@ -188,6 +186,15 @@ tests/           test_soc_triage.py, test_fastcore.py
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Problemas de segurança: ver [SECURITY.md](SECURITY.md).
 
+## Créditos
+
+- **Ideia original:** [AiSOC](https://github.com/beenuar/AiSOC), de beenuar (MIT)
+- **Reimplementação, núcleo em Assembly:** [Marcelo Sampaio](https://github.com/Sampaio12)
+
 ## Licença
 
 MIT — ver [LICENSE](LICENSE). O projeto AiSOC original, de beenuar, também é licenciado sob MIT.
+
+## Autor
+
+**Marcelo Sampaio** ([@Sampaio12](https://github.com/Sampaio12)) — 3º Sargento do Exército Brasileiro · TI / Cybersecurity · Hacker ético, Python, Linux, Assembly.
